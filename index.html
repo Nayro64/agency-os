@@ -174,9 +174,61 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--bor
 /* MONTH COMPACT */
 .month-compact{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
 .month-compact:last-child{border-bottom:none}
-/* RESP */
+/* SIDEBAR TOGGLE BUTTON */
+.sidebar-toggle{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.05rem;padding:6px 8px;border-radius:6px;display:flex;align-items:center;transition:color .2s;margin-right:10px;flex-shrink:0}
+.sidebar-toggle:hover{color:var(--text)}
+/* TRANSITIONS */
+.sidebar{transition:transform .28s cubic-bezier(.4,0,.2,1)}
+.main{transition:margin-left .28s cubic-bezier(.4,0,.2,1)}
+/* DESKTOP COLLAPSED */
+body.sidebar-collapsed .sidebar{transform:translateX(-100%)}
+body.sidebar-collapsed .main{margin-left:0}
+/* MOBILE OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;cursor:pointer}
+/* RESPONSIVE */
 @media(max-width:1400px){.d6-stats-row{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:1100px){.week-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){
+  .d6-stats-row{grid-template-columns:repeat(2,1fr)!important}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  /* Sidebar hidden by default on mobile */
+  .sidebar{transform:translateX(-100%);z-index:150}
+  .main{margin-left:0!important}
+  body.sidebar-open .sidebar{transform:translateX(0)}
+  body.sidebar-open .sidebar-overlay{display:block}
+  /* Layout compression */
+  .section{padding:16px}
+  .topbar{padding:11px 14px;gap:8px}
+  .topbar-meta .meta-pill:nth-child(n+3){display:none}
+  .topbar-left p{display:none}
+  /* Grid collapses */
+  .d6-stats-row{grid-template-columns:repeat(2,1fr)!important}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+  .daily-grid{grid-template-columns:repeat(2,1fr)}
+  .week-grid{grid-template-columns:repeat(2,1fr)!important}
+  /* Dashboard two-column blocks → stack */
+  #section-dashboard [style*="grid-template-columns:1fr 340px"],
+  #section-dashboard [style*="grid-template-columns:1fr 1fr 1fr"]{
+    display:flex!important;flex-direction:column!important;gap:14px!important
+  }
+  .month-card{padding:16px}
+  .modal{padding:20px}
+  .topbar-meta{gap:6px}
+}
+@media(max-width:480px){
+  .d6-stats-row{grid-template-columns:1fr 1fr!important}
+  .grid-3,.grid-4{grid-template-columns:1fr}
+  .daily-grid{grid-template-columns:1fr}
+  .week-grid{grid-template-columns:1fr!important}
+  .topbar-meta{display:none}
+  .kpi-value{font-size:1.3rem}
+  .d6-stat-value{font-size:1.1rem}
+}
 </style>
 </head>
 <body>
@@ -210,13 +262,21 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--bor
   </div>
 </nav>
 
+<!-- MOBILE OVERLAY (closes sidebar on tap) -->
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
 <!-- MAIN -->
 <div class="main">
   <!-- TOPBAR -->
   <div class="topbar">
-    <div class="topbar-left">
-      <h1 id="section-title">Command Center</h1>
-      <p id="section-sub">AI Agency — Med Spas & Real Estate</p>
+    <div style="display:flex;align-items:center;flex:1;min-width:0">
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
+        <i class="fa fa-bars"></i>
+      </button>
+      <div class="topbar-left">
+        <h1 id="section-title">Command Center</h1>
+        <p id="section-sub">AI Agency — Med Spas & Real Estate</p>
+      </div>
     </div>
     <div class="topbar-meta">
       <div class="meta-pill">📅 <span id="today-display"></span></div>
@@ -810,7 +870,27 @@ let weeklyData = LS('weeklyData',{});
 // ============================================================
 // INIT
 // ============================================================
+// ============================================================
+// SIDEBAR TOGGLE
+// ============================================================
+function toggleSidebar(){
+  const isMobile = window.innerWidth <= 768;
+  if(isMobile){
+    document.body.classList.toggle('sidebar-open');
+  } else {
+    const collapsed = document.body.classList.toggle('sidebar-collapsed');
+    try{localStorage.setItem('sidebarCollapsed', collapsed);}catch(e){}
+  }
+}
+
 window.onload = function(){
+  // Restore sidebar state on desktop
+  if(window.innerWidth > 768){
+    try{
+      if(localStorage.getItem('sidebarCollapsed')==='true')
+        document.body.classList.add('sidebar-collapsed');
+    }catch(e){}
+  }
   setDates();
   renderDashboard();
   renderDashboard6();
@@ -857,6 +937,8 @@ function showSection(id){
   document.getElementById('section-'+id).classList.add('active');
   document.querySelector(`.nav-item[onclick="showSection('${id}')"]`).classList.add('active');
   document.getElementById('section-title').textContent = SECTION_NAMES[id]||id;
+  // Auto-close sidebar on mobile after nav tap
+  if(window.innerWidth <= 768) document.body.classList.remove('sidebar-open');
   if(id==='dashboard'){renderDashboard();renderDashboard6();}
   if(id==='crm')renderCRM();
   if(id==='weekly')buildWeeklyTable();
