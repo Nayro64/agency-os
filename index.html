@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency OS — 90-Day Plan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f0f;--card:#1a1a1a;--card2:#222;--border:#2a2a2a;
+  --accent:#6C63FF;--accent2:#8b83ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;
+  --text:#e5e5e5;--muted:#888;--white:#fff;
+  --sidebar:240px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--card);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.logo{padding:24px 20px 16px;border-bottom:1px solid var(--border)}
+.logo h2{font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:.5px}
+.logo p{font-size:.7rem;color:var(--muted);margin-top:4px}
+.nav-section{padding:12px 0}
+.nav-label{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:8px 20px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;transition:all .2s;color:var(--muted);font-size:.85rem;border-left:3px solid transparent}
+.nav-item:hover{background:var(--card2);color:var(--text)}
+.nav-item.active{background:rgba(108,99,255,.15);color:var(--accent);border-left-color:var(--accent)}
+.nav-item i{width:16px;text-align:center;font-size:.85rem}
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;padding:0}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-left h1{font-size:1rem;font-weight:600}
+.topbar-left p{font-size:.75rem;color:var(--muted);margin-top:2px}
+.topbar-meta{display:flex;gap:16px}
+.meta-pill{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:.72rem;color:var(--muted)}
+.meta-pill span{color:var(--accent);font-weight:600}
+.section{display:none;padding:28px;animation:fadeIn .2s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-title{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+/* KPI CARDS */
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+.kpi-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.kpi-value{font-size:1.6rem;font-weight:700;margin:6px 0 4px}
+.kpi-sub{font-size:.72rem;color:var(--muted)}
+/* PROGRESS WHEEL */
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.wheel-label{font-size:.75rem;color:var(--muted);text-align:center}
+.wheel-value{font-size:.85rem;font-weight:600}
+svg.wheel{transform:rotate(-90deg)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:600}
+.badge-success{background:rgba(34,197,94,.15);color:var(--success)}
+.badge-warning{background:rgba(245,158,11,.15);color:var(--warning)}
+.badge-danger{background:rgba(239,68,68,.15);color:var(--danger)}
+.badge-accent{background:rgba(108,99,255,.15);color:var(--accent)}
+.badge-muted{background:var(--card2);color:var(--muted)}
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead th{text-align:left;padding:10px 12px;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+tbody td{padding:10px 12px}
+/* INPUTS */
+input,select,textarea{background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px;font-size:.85rem;width:100%;font-family:inherit;outline:none;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+label{font-size:.75rem;color:var(--muted);display:block;margin-bottom:5px;margin-top:12px}
+label:first-child{margin-top:0}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-sm{padding:5px 10px;font-size:.75rem}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-success{background:rgba(34,197,94,.2);color:var(--success);border:1px solid rgba(34,197,94,.3)}
+.btn-danger{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.3)}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;justify-content:center;align-items:flex-start;padding-top:40px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:640px;max-width:95vw;position:relative;margin:0 auto 40px}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:20px}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem}
+.modal-close:hover{color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* PROGRESS BARS */
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s ease}
+/* WEEK CARDS */
+.week-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.week-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;transition:all .2s}
+.week-card.current{border-color:var(--accent);background:rgba(108,99,255,.08)}
+.week-card.complete{border-color:var(--success);opacity:.7}
+.week-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.week-num{font-size:.65rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.week-date{font-size:.62rem;color:var(--muted)}
+.week-focus{font-size:.75rem;color:var(--text);margin-bottom:10px;line-height:1.4}
+.week-tasks{list-style:none}
+.week-tasks li{display:flex;align-items:flex-start;gap:6px;font-size:.7rem;color:var(--muted);padding:3px 0;line-height:1.3}
+.week-tasks li input[type=checkbox]{margin-top:1px;accent-color:var(--accent);width:12px;height:12px;flex-shrink:0;cursor:pointer}
+.week-tasks li.done{text-decoration:line-through;opacity:.5}
+.week-progress-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.week-progress-row span{font-size:.68rem;color:var(--muted);white-space:nowrap}
+/* ANALYZER */
+.score-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.score-row:last-child{border-bottom:none}
+.score-area{flex:1;font-size:.82rem}
+.score-area p{font-size:.7rem;color:var(--muted)}
+.score-input-wrap{display:flex;align-items:center;gap:8px}
+.score-display{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.script-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;font-size:.78rem;line-height:1.7;color:var(--text);white-space:pre-wrap;margin-top:8px;position:relative}
+.copy-btn{position:absolute;top:8px;right:8px;padding:4px 8px;font-size:.65rem}
+/* EDITABLE */
+.editable{cursor:pointer;border-bottom:1px dashed var(--border);padding-bottom:1px}
+.editable:hover{border-bottom-color:var(--accent);color:var(--accent2)}
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sec-header h2{font-size:1.1rem;font-weight:700}
+/* MONTH CARD BIG */
+.month-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.month-card::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;border-radius:0 16px 0 80px;opacity:.3}
+.month-card.m1::before{background:var(--accent)}
+.month-card.m2::before{background:var(--warning)}
+.month-card.m3::before{background:var(--success)}
+.month-name{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px}
+.month-goal{font-size:.85rem;color:var(--muted);margin-bottom:16px}
+.month-revenue{font-size:2rem;font-weight:700;margin-bottom:4px}
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:16px}
+/* SURROUND SOUND badge bar */
+.insight-bar{background:rgba(108,99,255,.08);border:1px solid rgba(108,99,255,.2);border-radius:10px;padding:12px 16px;font-size:.78rem;color:var(--accent2);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+/* SLIDER */
+input[type=range]{padding:0;height:4px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);margin-top:-6px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--border);border-radius:2px}
+/* DAILY FORM */
+.daily-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat-input-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.stat-input-card .label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-input-card input{font-size:1.4rem;font-weight:700;background:transparent;border:none;padding:0;width:100%}
+.stat-input-card .goal{font-size:.68rem;color:var(--muted);margin-top:4px}
+.stat-input-card .goal span{color:var(--accent)}
+/* DASHBOARD-6 STATS ROW */
+.d6-stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.d6-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:flex-start;gap:12px;transition:border-color .2s}
+.d6-stat:hover{border-color:var(--accent)}
+.d6-stat-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.85rem}
+.d6-stat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+.d6-stat-value{font-size:1.25rem;font-weight:700;line-height:1.2}
+.d6-stat-change{font-size:.68rem;margin-top:3px}
+/* PIPELINE STAGES */
+.pipe-stage{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)}
+.pipe-stage:last-child{border-bottom:none}
+.pipe-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pipe-label{font-size:.78rem;flex:1;margin-left:8px}
+.pipe-count{font-size:.78rem;font-weight:600}
+/* ACTIVITY FEED */
+.activity-item{display:flex;align-items:flex-start;gap:10px}
+.activity-dot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.activity-text{font-size:.75rem;line-height:1.4}
+.activity-time{font-size:.65rem;color:var(--muted);margin-top:2px}
+/* TODAY TASKS */
+.today-task{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:.75rem;color:var(--text);line-height:1.4}
+.today-task input[type=checkbox]{accent-color:var(--accent);margin-top:2px;flex-shrink:0}
+/* MONTH COMPACT */
+.month-compact{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.month-compact:last-child{border-bottom:none}
+/* RESP */
+@media(max-width:1400px){.d6-stats-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.week-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">
+    <h2>⚡ Agency OS</h2>
+    <p>90-Day Execution System</p>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="showSection('dashboard')"><i class="fa fa-gauge-high"></i> Dashboard</div>
+    <div class="nav-item" onclick="showSection('revenue')"><i class="fa fa-chart-line"></i> Revenue</div>
+    <div class="nav-item" onclick="showSection('kpis')"><i class="fa fa-bullseye"></i> KPIs</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Trackers</div>
+    <div class="nav-item" onclick="showSection('daily')"><i class="fa fa-calendar-day"></i> Daily Tracker</div>
+    <div class="nav-item" onclick="showSection('weekly')"><i class="fa fa-calendar-week"></i> Weekly Tracker</div>
+    <div class="nav-item" onclick="showSection('monthly')"><i class="fa fa-calendar"></i> Monthly Tracker</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Clients & Leads</div>
+    <div class="nav-item" onclick="showSection('crm')"><i class="fa fa-users"></i> Lead CRM</div>
+    <div class="nav-item" onclick="showSection('analyzer')"><i class="fa fa-magnifying-glass-chart"></i> Lead Analyzer</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Plan</div>
+    <div class="nav-item" onclick="showSection('plan')"><i class="fa fa-list-check"></i> 12-Week Plan</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="section-title">Command Center</h1>
+      <p id="section-sub">AI Agency — Med Spas & Real Estate</p>
+    </div>
+    <div class="topbar-meta">
+      <div class="meta-pill">📅 <span id="today-display"></span></div>
+      <div class="meta-pill">Day <span id="day-count"></span> of 90</div>
+      <div class="meta-pill">Week <span id="week-count"></span> of 12</div>
+      <div class="meta-pill">Month <span id="month-count"></span> of 3</div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="section-dashboard" class="section active">
+
+    <!-- GREETING BAR -->
+    <div id="dash-greeting" style="margin-bottom:20px"></div>
+
+    <!-- HERO STATS ROW (dashboard-6 style) -->
+    <div class="d6-stats-row" style="margin-bottom:20px">
+      <div class="d6-stat" id="d6-revenue">
+        <div class="d6-stat-icon" style="background:rgba(108,99,255,.15)"><i class="fa fa-dollar-sign" style="color:var(--accent)"></i></div>
+        <div class="d6-stat-body">
+          <div class="d6-stat-label">Total Revenue</div>
+          <div class="d6-stat-value" id="dash-total-rev">$0</div>
+          <div class="d6-stat-change" id="d6-rev-change"></div>
+        </div>
+      </div>
+      <div class="d6-stat" id="d6-mrr">
+        <div class="d6-stat-icon" style="background:rgba(34,197,94,.15)"><i class="fa fa-rotate" style="color:var(--success)"></i></div>
+        <div class="d6-stat-body">
+          <div class="d6-stat-label">Monthly Recurring</div>
+          <div class="d6-stat-value" id="dash-mrr">$0<span style="font-size:.8rem;font-weight:400;color:var(--muted)">/mo</span></div>
+          <div class="d6-stat-change" id="d6-mrr-change"></div>
+        </div>
+      </div>
+      <div class="d6-stat">
+        <div class="d6-stat-icon" style="background:rgba(245,158,11,.15)"><i class="fa fa-users" style="color:var(--warning)"></i></div>
+        <div class="d6-stat-body">
+          <div class="d6-stat-label">Active Clients</div>
+          <div class="d6-stat-value" id="dash-clients">0</div>
+          <div class="d6-stat-change" id="d6-clients-change"></div>
+        </div>
+      </div>
+      <div class="d6-stat">
+        <div class="d6-stat-icon" style="background:rgba(239,68,68,.12)"><i class="fa fa-bullseye" style="color:var(--danger)"></i></div>
+        <div class="d6-stat-body">
+          <div class="d6-stat-label">Close Rate</div>
+          <div class="d6-stat-value" id="dash-close-rate">0%</div>
+          <div class="d6-stat-change" style="color:var(--muted);font-size:.7rem">Target: 25–35%</div>
+        </div>
+      </div>
+      <div class="d6-stat">
+        <div class="d6-stat-icon" style="background:rgba(108,99,255,.1)"><i class="fa fa-paper-plane" style="color:var(--accent2)"></i></div>
+        <div class="d6-stat-body">
+          <div class="d6-stat-label">Outreach Sent</div>
+          <div class="d6-stat-value" id="dash-outreach-total">0</div>
+          <div class="d6-stat-change" id="d6-outreach-change"></div>
+        </div>
+      </div>
+      <div class="d6-stat">
+        <div class="d6-stat-icon" style="background:rgba(34,197,94,.1)"><i class="fa fa-calendar-check" style="color:var(--success)"></i></div>
+        <div class="d6-stat-body">
+          <div class="d6-stat-label">Calls Booked</div>
+          <div class="d6-stat-value" id="dash-calls-total">0</div>
+          <div class="d6-stat-change" id="d6-calls-change"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID: chart left, right panel -->
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:16px">
+      <!-- AREA CHART -->
+      <div class="card" style="padding:20px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+          <div>
+            <div class="card-title" style="margin-bottom:2px">Revenue Overview</div>
+            <div style="font-size:1.4rem;font-weight:700" id="d6-chart-total">$0</div>
+            <div style="font-size:.72rem;color:var(--muted)">Jun 1 — Aug 31, 2026</div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;font-size:.72rem;color:var(--muted)">
+            <span><span style="display:inline-block;width:10px;height:2px;background:var(--accent);border-radius:2px;vertical-align:middle;margin-right:4px"></span>Actual</span>
+            <span><span style="display:inline-block;width:10px;height:2px;background:var(--border);border-radius:2px;vertical-align:middle;margin-right:4px"></span>Projected</span>
+          </div>
+        </div>
+        <canvas id="d6-area-chart" height="140"></canvas>
+      </div>
+
+      <!-- TODAY'S FOCUS PANEL -->
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:0">
+        <div class="card-title">Today's Focus</div>
+        <div id="d6-today-week" style="font-size:.72rem;color:var(--accent);margin-bottom:12px;font-weight:600"></div>
+        <div id="d6-today-tasks" style="flex:1;overflow-y:auto;max-height:240px"></div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <div style="font-size:.7rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Daily Targets</div>
+          <div style="display:flex;flex-direction:column;gap:6px" id="d6-daily-targets"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM GRID: month progress + pipeline + activity -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px">
+
+      <!-- MONTH PROGRESS (compact wheels) -->
+      <div class="card">
+        <div class="card-title">90-Day Progress</div>
+        <div style="display:flex;flex-direction:column;gap:14px" id="d6-month-progress"></div>
+      </div>
+
+      <!-- PIPELINE SNAPSHOT -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="card-title" style="margin-bottom:0">Pipeline</div>
+          <button class="btn btn-ghost btn-sm" onclick="showSection('crm')"><i class="fa fa-arrow-right"></i></button>
+        </div>
+        <div id="d6-pipeline"></div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:.78rem">
+          <span style="color:var(--muted)">Est. pipeline value</span>
+          <span style="font-weight:700;color:var(--accent)" id="d6-pipeline-val">$0</span>
+        </div>
+      </div>
+
+      <!-- ACTIVITY FEED -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="card-title" style="margin-bottom:0">Recent Activity</div>
+          <span style="font-size:.68rem;color:var(--muted)">Last 7 days</span>
+        </div>
+        <div id="d6-activity" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+    </div>
+
+    <!-- MONTH CARDS ROW (compact) -->
+    <div class="grid-3">
+      <div class="month-card m1">
+        <div class="month-name">Month 1 — June 2026</div>
+        <div class="month-goal">Goal: $1,500 – $2,500</div>
+        <div class="month-revenue" id="m1-rev-display">$<span class="editable" onclick="editMonthRev(1)">0</span></div>
+        <div style="margin:12px 0 6px;font-size:.72rem;color:var(--muted)">Progress to goal</div>
+        <div class="progress-bar"><div class="progress-fill" id="m1-bar" style="background:var(--accent);width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:.7rem;color:var(--muted)"><span id="m1-pct">0%</span><span>$2,500 target</span></div>
+        <div style="margin-top:12px" id="m1-status"></div>
+      </div>
+      <div class="month-card m2">
+        <div class="month-name">Month 2 — July 2026</div>
+        <div class="month-goal">Goal: $3,500 – $5,000</div>
+        <div class="month-revenue" id="m2-rev-display">$<span class="editable" onclick="editMonthRev(2)">0</span></div>
+        <div style="margin:12px 0 6px;font-size:.72rem;color:var(--muted)">Progress to goal</div>
+        <div class="progress-bar"><div class="progress-fill" id="m2-bar" style="background:var(--warning);width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:.7rem;color:var(--muted)"><span id="m2-pct">0%</span><span>$5,000 target</span></div>
+        <div style="margin-top:12px" id="m2-status"></div>
+      </div>
+      <div class="month-card m3">
+        <div class="month-name">Month 3 — August 2026</div>
+        <div class="month-goal">Goal: $8,000 – $12,000</div>
+        <div class="month-revenue" id="m3-rev-display">$<span class="editable" onclick="editMonthRev(3)">0</span></div>
+        <div style="margin:12px 0 6px;font-size:.72rem;color:var(--muted)">Progress to goal</div>
+        <div class="progress-bar"><div class="progress-fill" id="m3-bar" style="background:var(--success);width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:.7rem;color:var(--muted)"><span id="m3-pct">0%</span><span>$12,000 target</span></div>
+        <div style="margin-top:12px" id="m3-status"></div>
+      </div>
+    </div>
+
+    <!-- HIDDEN wheel containers (still needed for renderDashboard) -->
+    <div style="display:none"><div id="wheel-m1"></div><div id="wheel-m2"></div><div id="wheel-m3"></div></div>
+  </div>
+
+  <!-- DAILY TRACKER -->
+  <div id="section-daily" class="section">
+    <div class="sec-header">
+      <h2>Daily Tracker</h2>
+      <div style="display:flex;gap:10px;align-items:center">
+        <input type="date" id="daily-date" style="width:160px" onchange="loadDailyData()">
+        <button class="btn btn-primary" onclick="saveDailyData()"><i class="fa fa-save"></i> Save Day</button>
+      </div>
+    </div>
+    <div id="daily-week-info" class="insight-bar" style="margin-bottom:16px"></div>
+    <div class="daily-grid" style="margin-bottom:20px">
+      <div class="stat-input-card">
+        <div class="label">📤 Outreach Sent</div>
+        <input type="number" id="d-outreach" placeholder="0" min="0">
+        <div class="goal">Daily goal: <span id="d-outreach-goal">20</span></div>
+      </div>
+      <div class="stat-input-card">
+        <div class="label">📞 Strategy Calls Booked</div>
+        <input type="number" id="d-calls-booked" placeholder="0" min="0">
+        <div class="goal">Weekly goal: <span id="d-calls-booked-goal">3</span></div>
+      </div>
+      <div class="stat-input-card">
+        <div class="label">🤝 Strategy Calls Held</div>
+        <input type="number" id="d-calls-held" placeholder="0" min="0">
+        <div class="goal">Show rate target: 70-80%</div>
+      </div>
+      <div class="stat-input-card">
+        <div class="label">📋 Proposals Sent</div>
+        <input type="number" id="d-proposals" placeholder="0" min="0">
+        <div class="goal">After every held call</div>
+      </div>
+      <div class="stat-input-card">
+        <div class="label">✅ Closes</div>
+        <input type="number" id="d-closes" placeholder="0" min="0">
+        <div class="goal">Close rate target: 25-35%</div>
+      </div>
+      <div class="stat-input-card">
+        <div class="label">💰 Revenue Collected ($)</div>
+        <input type="number" id="d-revenue" placeholder="0" min="0">
+        <div class="goal">Upfront or first retainer</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Last 7 Days</div>
+      <table>
+        <thead><tr><th>Date</th><th>Outreach</th><th>Booked</th><th>Held</th><th>Closes</th><th>Revenue</th><th>Close %</th></tr></thead>
+        <tbody id="daily-history"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- WEEKLY TRACKER -->
+  <div id="section-weekly" class="section">
+    <div class="sec-header"><h2>Weekly Tracker</h2><button class="btn btn-primary btn-sm" onclick="recalcWeekly()"><i class="fa fa-refresh"></i> Recalculate</button></div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>Week</th><th>Dates</th><th>Phase</th><th>Outreach Goal</th><th>Outreach Actual</th><th>Calls Booked</th><th>Calls Held</th><th>Closes</th><th>Revenue</th><th>Close %</th><th>Status</th></tr>
+        </thead>
+        <tbody id="weekly-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MONTHLY TRACKER -->
+  <div id="section-monthly" class="section">
+    <div class="sec-header"><h2>Monthly Tracker</h2></div>
+    <div class="grid-3">
+      <div class="card" id="monthly-card-1"></div>
+      <div class="card" id="monthly-card-2"></div>
+      <div class="card" id="monthly-card-3"></div>
+    </div>
+  </div>
+
+  <!-- REVENUE -->
+  <div id="section-revenue" class="section">
+    <div class="sec-header"><h2>Revenue Dashboard</h2></div>
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="rev-total">$0</div><div class="kpi-sub">All time</div></div>
+      <div class="kpi-card"><div class="kpi-label">MRR</div><div class="kpi-value" id="rev-mrr">$0<span style="font-size:.8rem;color:var(--muted)">/mo</span></div><div class="kpi-sub">Monthly recurring</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pipeline Value</div><div class="kpi-value"><span class="editable" id="pipeline-val" onclick="editPipeline()">$0</span></div><div class="kpi-sub">Est. from open leads</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Deal Size</div><div class="kpi-value" id="avg-deal">$0</div><div class="kpi-sub">Closes only</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-wrap"><div class="card-title">Projected vs Actual Revenue (Jun–Aug 2026)</div><canvas id="revenue-chart" height="200"></canvas></div>
+      <div class="chart-wrap"><div class="card-title">Weekly Revenue Breakdown</div><canvas id="weekly-revenue-chart" height="200"></canvas></div>
+    </div>
+    <div style="margin-top:16px" class="card">
+      <div class="card-title">MRR Settings</div>
+      <div class="form-row" style="margin-top:8px">
+        <div><label>Current MRR ($)</label><input type="number" id="mrr-input" placeholder="0" oninput="saveMRR()"></div>
+        <div><label>Active Retainer Clients</label><input type="number" id="retainer-clients" placeholder="0" oninput="saveMRR()"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEAD CRM -->
+  <div id="section-crm" class="section">
+    <div class="sec-header">
+      <h2>Lead CRM</h2>
+      <button class="btn btn-primary" onclick="openLeadModal()"><i class="fa fa-plus"></i> Add Lead</button>
+    </div>
+    <div class="insight-bar" style="margin-bottom:16px"><i class="fa fa-table"></i> Google Sheets Sync: Export your sheet as CSV → paste leads here, or manually add using the button above. Lead fields match: Name | Business | Niche | Phone | Email | Website | Status.</div>
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <input type="text" id="crm-search" placeholder="🔍  Search leads..." style="max-width:250px" oninput="renderCRM()">
+      <select id="crm-filter-niche" style="max-width:160px" onchange="renderCRM()"><option value="">All Niches</option><option>Med Spa</option><option>Real Estate</option><option>Other</option></select>
+      <select id="crm-filter-status" style="max-width:180px" onchange="renderCRM()"><option value="">All Statuses</option><option>New</option><option>Contacted</option><option>Strategy Call Booked</option><option>Proposal Sent</option><option>Closed Won</option><option>Closed Lost</option><option>No Reply</option></select>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Name</th><th>Business</th><th>Niche</th><th>Status</th><th>Website Score</th><th>Source</th><th>Revenue Est.</th><th>Actions</th></tr></thead>
+        <tbody id="crm-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LEAD ANALYZER -->
+  <div id="section-analyzer" class="section">
+    <div class="sec-header"><h2>Lead Analyzer</h2></div>
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">Select Lead</div>
+          <select id="analyzer-lead-select" onchange="loadAnalyzerLead()" style="margin-top:8px">
+            <option value="">— Select from CRM —</option>
+          </select>
+          <div class="form-row" style="margin-top:12px">
+            <div><label>Business Name</label><input type="text" id="an-biz" placeholder="e.g. Glow Med Spa"></div>
+            <div><label>Niche</label><select id="an-niche"><option>Med Spa</option><option>Real Estate</option><option>Other</option></select></div>
+          </div>
+          <div><label>Website URL</label><input type="text" id="an-url" placeholder="https://..."></div>
+          <div><label>Contact Name</label><input type="text" id="an-name" placeholder="Owner name"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Website Audit (Score Each 1–10)</div>
+          <div id="audit-rows"></div>
+          <div style="margin-top:16px;padding:14px;background:var(--card2);border-radius:10px;text-align:center">
+            <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Overall Website Score</div>
+            <div id="overall-score" style="font-size:2.5rem;font-weight:700;margin:8px 0">—</div>
+            <div id="score-badge"></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="card-title" style="margin-bottom:8px">Pain Points Identified</div>
+            <div id="pain-checks"></div>
+          </div>
+          <div style="margin-top:12px">
+            <label>Recommended Offer</label>
+            <div id="offer-recommendation" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:.82rem;margin-top:6px;color:var(--accent2)">Fill out the audit to generate offer recommendation.</div>
+          </div>
+          <div style="margin-top:12px">
+            <label>Offer Notes</label>
+            <textarea id="offer-notes" placeholder="Add custom notes about this offer..."></textarea>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="generateScripts()"><i class="fa fa-wand-magic-sparkles"></i> Generate Scripts</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="scripts-panel">
+          <div class="card-title">Generated Scripts</div>
+          <div style="color:var(--muted);font-size:.82rem;padding:20px 0;text-align:center">Fill out the audit and click Generate Scripts to create personalized outreach.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12-WEEK PLAN -->
+  <div id="section-plan" class="section">
+    <div class="sec-header"><h2>12-Week Execution Plan</h2><button class="btn btn-ghost btn-sm" onclick="resetPlan()"><i class="fa fa-rotate-left"></i> Reset All</button></div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <div class="badge badge-accent" style="padding:6px 14px;font-size:.75rem">Month 1: Foundation (Wk 1-4)</div>
+      <div class="badge badge-warning" style="padding:6px 14px;font-size:.75rem">Month 2: Scale (Wk 5-8)</div>
+      <div class="badge badge-success" style="padding:6px 14px;font-size:.75rem">Month 3: Premium (Wk 9-12)</div>
+    </div>
+    <div class="week-grid" id="plan-grid"></div>
+  </div>
+
+  <!-- KPIs -->
+  <div id="section-kpis" class="section">
+    <div class="sec-header"><h2>KPI Dashboard</h2></div>
+    <div class="grid-4" style="margin-bottom:20px" id="kpi-cards-top"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Performance vs Targets</div>
+        <table style="margin-top:8px">
+          <thead><tr><th>Metric</th><th>Your Rate</th><th>Target</th><th>Status</th></tr></thead>
+          <tbody id="kpi-comparison"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Update KPI Inputs</div>
+        <div class="form-row">
+          <div><label>Total Outreach Sent</label><input type="number" id="kpi-outreach" placeholder="0" oninput="recalcKPIs()"></div>
+          <div><label>Calls Booked</label><input type="number" id="kpi-booked" placeholder="0" oninput="recalcKPIs()"></div>
+        </div>
+        <div class="form-row">
+          <div><label>Calls Held</label><input type="number" id="kpi-held" placeholder="0" oninput="recalcKPIs()"></div>
+          <div><label>Closes</label><input type="number" id="kpi-closes" placeholder="0" oninput="recalcKPIs()"></div>
+        </div>
+        <div class="form-row">
+          <div><label>Total Revenue ($)</label><input type="number" id="kpi-revenue" placeholder="0" oninput="recalcKPIs()"></div>
+          <div><label>Clients Lost (churn)</label><input type="number" id="kpi-churned" placeholder="0" oninput="recalcKPIs()"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-overlay" id="lead-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeLeadModal()"><i class="fa fa-times"></i></button>
+    <h3 id="modal-title">Add New Lead</h3>
+    <input type="hidden" id="lead-edit-id">
+    <div class="form-row">
+      <div><label>Contact Name</label><input type="text" id="lf-name" placeholder="John Smith"></div>
+      <div><label>Business Name</label><input type="text" id="lf-biz" placeholder="Glow Med Spa"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Niche</label><select id="lf-niche"><option>Med Spa</option><option>Real Estate</option><option>Other</option></select></div>
+      <div><label>Status</label><select id="lf-status"><option>New</option><option>Contacted</option><option>Strategy Call Booked</option><option>Proposal Sent</option><option>Closed Won</option><option>Closed Lost</option><option>No Reply</option></select></div>
+    </div>
+    <div class="form-row">
+      <div><label>Phone</label><input type="tel" id="lf-phone" placeholder="(555) 555-5555"></div>
+      <div><label>Email</label><input type="email" id="lf-email" placeholder="owner@business.com"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Website URL</label><input type="text" id="lf-url" placeholder="https://..."></div>
+      <div><label>Instagram</label><input type="text" id="lf-ig" placeholder="@handle"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Lead Source</label><select id="lf-source"><option>Cold DM</option><option>Cold Email</option><option>Cold Call</option><option>Referral</option><option>Other</option></select></div>
+      <div><label>Revenue Estimate</label><select id="lf-rev"><option>$500K–$1M</option><option>$1M+</option><option>Under $500K</option><option>Unknown</option></select></div>
+    </div>
+    <div><label>Website Score (1–10) — <span id="ws-score-display">5</span></label><input type="range" id="lf-webscore" min="1" max="10" value="5" oninput="document.getElementById('ws-score-display').textContent=this.value"></div>
+    <div><label>Notes</label><textarea id="lf-notes" placeholder="Key notes about this lead..."></textarea></div>
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeLeadModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLead()"><i class="fa fa-save"></i> Save Lead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA & STORAGE
+// ============================================================
+const START = new Date('2026-06-01');
+const MONTH_GOALS = [{min:1500,max:2500},{min:3500,max:5000},{min:8000,max:12000}];
+const WEEK_DATA = [
+  {wk:1,dates:'Jun 1–7',phase:'Foundation',outGoal:140,callGoal:3,focus:'Build systems, send first 20/day, book first strategy call'},
+  {wk:2,dates:'Jun 8–14',phase:'Foundation',outGoal:140,callGoal:3,focus:'Refine DM from replies, hold 1-2 strategy calls, build proposal template'},
+  {wk:3,dates:'Jun 15–21',phase:'Foundation',outGoal:140,callGoal:3,focus:'Close first client, set up Speed-to-Lead system, get testimonial'},
+  {wk:4,dates:'Jun 22–30',phase:'Foundation',outGoal:140,callGoal:3,focus:'Onboard first client, close second client, end-of-month review'},
+  {wk:5,dates:'Jul 1–7',phase:'Scale',outGoal:210,callGoal:5,focus:'Scale to 30/day outreach, add email channel, upsell Month 1 client'},
+  {wk:6,dates:'Jul 8–14',phase:'Scale',outGoal:210,callGoal:5,focus:'Build automated follow-up, 30/day, 5 calls, 1 close minimum'},
+  {wk:7,dates:'Jul 15–21',phase:'Scale',outGoal:210,callGoal:5,focus:'Systematize delivery, document onboarding, 2 closes target'},
+  {wk:8,dates:'Jul 22–31',phase:'Scale',outGoal:210,callGoal:5,focus:'Month 2 close sprint, 2+ retainers locked in, review all metrics'},
+  {wk:9,dates:'Aug 1–7',phase:'Premium',outGoal:280,callGoal:8,focus:'Launch premium offer ($4K-6K), create case study from early clients'},
+  {wk:10,dates:'Aug 8–14',phase:'Premium',outGoal:280,callGoal:8,focus:'Add cold calling layer (20 calls/day), 2 premium closes target'},
+  {wk:11,dates:'Aug 15–21',phase:'Premium',outGoal:280,callGoal:8,focus:'Activate referral system — ask every client for 1 referral'},
+  {wk:12,dates:'Aug 22–31',phase:'Premium',outGoal:280,callGoal:8,focus:'90-day close sprint — target 4-6 total retainers, celebrate + plan Month 4'},
+];
+const PLAN_TASKS = [
+  ['Set up Smartlead account for email outreach','Build prospect list: 50 Med Spas + 50 RE agents','Create DM template using outcome language (not "automation")','Set up landing page / agency website','Build AI Speed-to-Lead demo to show clients','Send first 20 outreach messages','Book 1 strategy call','Set up this Agency OS system'],
+  ['Refine DM based on early replies','Hit 20/day outreach consistently','Hold 1-2 strategy calls this week','Build proposal template (one-page, outcome-focused)','Follow up all Week 1 contacts who didn\'t reply','Study competitor agency positioning'],
+  ['Close first client (goal: $750-$3,500+)','Set up their Speed-to-Lead system','Collect testimonial + screenshot of results','Send 20/day outreach','Hold 3 strategy calls this week','Deliver first client with excellence'],
+  ['Fully onboard first client','Collect first payment and retainer','Send 20/day outreach','Close second client','Conduct end-of-month review: what worked, what didn\'t','Plan Month 2 scaling strategy'],
+  ['Scale outreach to 30/day','Add second channel: cold email (Smartlead warmed accounts)','Target 5 strategy calls this week','Upsell Month 1 client to higher package or retainer','Build Apollo account for lead enrichment'],
+  ['Build automated follow-up sequence (3-touch)','30/day outreach minimum','Hold 5 strategy calls','Close at minimum 1 new client this week','Import case study from Month 1 results into scripts'],
+  ['Systematize delivery — document your fulfillment process','Write onboarding SOP so you can delegate later','30/day outreach','Hold 5 strategy calls','Close 2 clients this week','Review close rate and adjust pitch if below 25%'],
+  ['End-of-month push — 30/day outreach','8+ strategy calls this week (double up)','Lock in 2 retainers minimum by Jul 31','Conduct Month 2 review: revenue, close rate, avg deal size','Plan Month 3 premium offer pricing and pitch'],
+  ['Launch premium offer: Full AI Stack $4,000-$6,000','Build and publish case study from Month 1-2 clients','Scale outreach to 40/day','Target 8 strategy calls/week','Add voice AI caller service to offer stack'],
+  ['Add cold calling layer: 20 dials/day on top of DMs','40 outreach/day + 20 calls','Hold 8+ strategy calls','Close 2 premium clients this week','Test Google Ads lead gen for Med Spa niche'],
+  ['Activate referral system — ask every active client for 1 referral','40/day outreach + 20 calls','8+ strategy calls','Review all KPIs and double down on what\'s working','Document what to delegate as you hire first VA'],
+  ['Final push: 40/day outreach + calls','8+ strategy calls','Hit 4-6 total retainers by Aug 31','Conduct full 90-day review: revenue, close rate, LTV, lessons','Celebrate the W and plan Month 4 goals'],
+];
+const AUDIT_AREAS = [
+  {id:'speed',label:'Speed & Mobile',desc:'Does it load fast? Is it mobile-friendly?'},
+  {id:'cta',label:'Lead Capture / CTA',desc:'Is there a clear call-to-action above the fold?'},
+  {id:'phone',label:'Phone Visibility',desc:'Is the phone number easy to find?'},
+  {id:'trust',label:'Trust Signals',desc:'Reviews, testimonials, before/afters visible?'},
+  {id:'booking',label:'Booking System',desc:'Can someone book an appointment online?'},
+  {id:'chat',label:'Chat / Contact Options',desc:'Live chat, AI chat, or contact form present?'},
+];
+const PAIN_POINTS = [
+  'Slow lead response time (47-hour avg industry)','No automated follow-up system','Missing or broken booking system','No review generation process','No AI receptionist — missing calls','Poor mobile experience','No lead capture form','No clear offer / call-to-action',
+];
+
+function LS(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def}catch{return def}}
+function LSset(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch{}}
+
+let monthRevenue = LS('monthRevenue',[0,0,0]);
+let dailyData = LS('dailyData',{});
+let leads = LS('leads', [
+  {id:1,name:'Jessica M.',biz:'Luxe Aesthetics Med Spa',niche:'Med Spa',phone:'(305) 555-0182',email:'jessica@luxeaesthetics.com',url:'https://luxeaesthetics.com',ig:'@luxeaesthetics',source:'Cold DM',rev:'$500K–$1M',webscore:4,status:'Strategy Call Booked',notes:'Responded quickly to DM. Has old website, no booking system. Pain: missing calls.'},
+  {id:2,name:'Marcus R.',biz:'Realty One Group Miami',niche:'Real Estate',phone:'(786) 555-0241',email:'marcus@realtyonegroup.com',url:'https://marcusrealty.com',ig:'@marcusrealtor',source:'Cold Email',rev:'$500K–$1M',webscore:6,status:'Contacted',notes:'High volume agent. Interested in AI follow-up system.'},
+  {id:3,name:'Sophia K.',biz:'Glow Studio MedSpa',niche:'Med Spa',phone:'(954) 555-0317',email:'sophia@glowstudio.com',url:'https://glowstudio.com',ig:'@glowstudio',source:'Cold Call',rev:'Unknown',webscore:3,status:'New',notes:'No website chat, no booking, phone goes to voicemail. Perfect fit.'},
+]);
+let nextLeadId = LS('nextLeadId',4);
+let planChecks = LS('planChecks',{});
+let pipeline = LS('pipeline',0);
+let mrr = LS('mrr',0);
+let retainerClients = LS('retainerClients',0);
+let kpiInputs = LS('kpiInputs',{outreach:0,booked:0,held:0,closes:0,revenue:0,churned:0});
+let weeklyData = LS('weeklyData',{});
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = function(){
+  setDates();
+  renderDashboard();
+  renderDashboard6();
+  renderMonthlyCards();
+  buildPlan();
+  buildAuditRows();
+  buildPainChecks();
+  renderCRM();
+  buildWeeklyTable();
+  initRevCharts();
+  recalcKPIs();
+  loadKPIInputs();
+  document.getElementById('daily-date').valueAsDate = new Date();
+  loadDailyData();
+  renderDailyHistory();
+  document.getElementById('mrr-input').value = mrr;
+  document.getElementById('retainer-clients').value = retainerClients;
+  document.getElementById('pipeline-val').textContent = '$'+pipeline.toLocaleString();
+  populateAnalyzerSelect();
+};
+
+function setDates(){
+  const now = new Date();
+  const days = Math.floor((now - START)/86400000)+1;
+  const wk = Math.min(12,Math.max(1,Math.ceil(days/7)));
+  const mo = days <= 30 ? 1 : days <= 61 ? 2 : 3;
+  document.getElementById('today-display').textContent = now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('day-count').textContent = Math.max(1,Math.min(90,days));
+  document.getElementById('week-count').textContent = wk;
+  document.getElementById('month-count').textContent = mo;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const SECTION_NAMES = {
+  dashboard:'Command Center',daily:'Daily Tracker',weekly:'Weekly Tracker',
+  monthly:'Monthly Tracker',revenue:'Revenue Dashboard',crm:'Lead CRM',
+  analyzer:'Lead Analyzer',plan:'12-Week Plan',kpis:'KPI Dashboard'
+};
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  document.querySelector(`.nav-item[onclick="showSection('${id}')"]`).classList.add('active');
+  document.getElementById('section-title').textContent = SECTION_NAMES[id]||id;
+  if(id==='dashboard'){renderDashboard();renderDashboard6();}
+  if(id==='crm')renderCRM();
+  if(id==='weekly')buildWeeklyTable();
+  if(id==='analyzer')populateAnalyzerSelect();
+  if(id==='kpis')recalcKPIs();
+  if(id==='revenue'){updateRevCharts();updateRevKPIs();}
+}
+
+// ============================================================
+// WHEEL SVG
+// ============================================================
+function makeWheel(pct,color,label,val){
+  const r=54,c=64,circ=2*Math.PI*r;
+  const fill=Math.min(1,pct)*circ;
+  return `<div class="wheel-wrap">
+    <svg class="wheel" width="128" height="128" viewBox="0 0 128 128">
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--border)" stroke-width="10"/>
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color}" stroke-width="10"
+        stroke-dasharray="${fill} ${circ}" stroke-linecap="round" style="transition:stroke-dasharray .8s ease"/>
+    </svg>
+    <div class="wheel-label" style="margin-top:-72px;margin-bottom:36px;width:128px;text-align:center">
+      <div style="font-size:1.4rem;font-weight:700;color:${color}">${Math.round(pct*100)}%</div>
+      <div style="font-size:.7rem;color:var(--muted)">${label}</div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard(){
+  const colors=['var(--accent)','var(--warning)','var(--success)'];
+  const targets=[2500,5000,12000];
+  let totalRev=0;
+  for(let i=0;i<3;i++){
+    const rev=monthRevenue[i]||0;
+    totalRev+=rev;
+    const pct=Math.min(1,rev/targets[i]);
+    const pctPct=Math.round(pct*100);
+    document.getElementById(`m${i+1}-bar`).style.width=pctPct+'%';
+    document.getElementById(`m${i+1}-pct`).textContent=pctPct+'%';
+    const span=document.querySelector(`#m${i+1}-rev-display .editable`);
+    if(span)span.textContent=rev.toLocaleString();
+    const statusEl=document.getElementById(`m${i+1}-status`);
+    let badge;
+    if(pct>=1)badge='<span class="badge badge-success">🔥 Crushing It</span>';
+    else if(pct>=.6)badge='<span class="badge badge-accent">✅ On Track</span>';
+    else if(rev===0&&i>0)badge='<span class="badge badge-muted">Not Started</span>';
+    else badge='<span class="badge badge-warning">⚡ In Progress</span>';
+    if(statusEl)statusEl.innerHTML=badge;
+    document.getElementById(`wheel-m${i+1}`).innerHTML=makeWheel(pct,colors[i],'of goal','$'+rev.toLocaleString());
+  }
+  document.getElementById('dash-total-rev').textContent='$'+totalRev.toLocaleString();
+  document.getElementById('dash-mrr').textContent='$'+mrr.toLocaleString();
+  document.getElementById('dash-clients').textContent=leads.filter(l=>l.status==='Closed Won').length;
+  const d=LS('kpiInputs',{held:0,closes:0});
+  const cr=d.held>0?Math.round((d.closes/d.held)*100):0;
+  document.getElementById('dash-close-rate').textContent=cr+'%';
+}
+
+function renderDashboard6(){
+  // Greeting
+  const now=new Date();
+  const h=now.getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const days=Math.max(1,Math.min(90,Math.floor((now-START)/86400000)+1));
+  const wk=Math.min(12,Math.max(1,Math.ceil(days/7)));
+  const wd=WEEK_DATA[wk-1];
+  document.getElementById('dash-greeting').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h2 style="font-size:1.3rem;font-weight:700">${greet}, Oryan 👋</h2>
+        <p style="font-size:.82rem;color:var(--muted);margin-top:3px">Day ${days} of 90 · Week ${wk} · ${wd.phase} Phase — ${wd.focus}</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="showSection('daily')"><i class="fa fa-plus"></i> Log Today</button>
+        <button class="btn btn-ghost btn-sm" onclick="showSection('crm')"><i class="fa fa-user-plus"></i> Add Lead</button>
+      </div>
+    </div>`;
+
+  // Hero stats
+  const d=LS('kpiInputs',{outreach:0,booked:0,held:0,closes:0,revenue:0});
+  const totalRev=monthRevenue.reduce((a,b)=>a+b,0);
+  const clients=leads.filter(l=>l.status==='Closed Won').length;
+  const cr=d.held>0?((d.closes/d.held)*100).toFixed(1):0;
+  document.getElementById('dash-total-rev').textContent='$'+totalRev.toLocaleString();
+  document.getElementById('dash-mrr').innerHTML='$'+mrr.toLocaleString()+'<span style="font-size:.8rem;font-weight:400;color:var(--muted)">/mo</span>';
+  document.getElementById('dash-clients').textContent=clients;
+  document.getElementById('dash-close-rate').textContent=cr+'%';
+  document.getElementById('dash-outreach-total').textContent=(d.outreach||0).toLocaleString();
+  document.getElementById('dash-calls-total').textContent=(d.booked||0).toLocaleString();
+  document.getElementById('d6-chart-total').textContent='$'+totalRev.toLocaleString();
+
+  // Changes
+  document.getElementById('d6-rev-change').innerHTML=totalRev>0?`<span style="color:var(--success)">↑ $${totalRev.toLocaleString()} earned</span>`:`<span style="color:var(--muted)">Start logging revenue</span>`;
+  document.getElementById('d6-mrr-change').innerHTML=mrr>0?`<span style="color:var(--success)">↑ ${retainerClients} retainer${retainerClients!==1?'s':''}</span>`:`<span style="color:var(--muted)">No retainers yet</span>`;
+  document.getElementById('d6-clients-change').innerHTML=clients>0?`<span style="color:var(--success)">${clients} closed won</span>`:`<span style="color:var(--muted)">Land your first client</span>`;
+  document.getElementById('d6-outreach-change').innerHTML=d.outreach>0?`<span style="color:var(--muted)">${d.booked||0} booked (${d.outreach>0?((d.booked/d.outreach)*100).toFixed(1):0}%)</span>`:`<span style="color:var(--muted)">Target: 20/day this week</span>`;
+  document.getElementById('d6-calls-change').innerHTML=`<span style="color:var(--muted)">${d.held||0} held · ${cr}% close rate</span>`;
+
+  // Today focus
+  const todayTasks=PLAN_TASKS[wk-1]||[];
+  const checks=planChecks[wk]||{};
+  document.getElementById('d6-today-week').textContent=`Week ${wk} — ${wd.dates}`;
+  document.getElementById('d6-today-tasks').innerHTML=todayTasks.slice(0,6).map((t,i)=>`
+    <div class="today-task">
+      <input type="checkbox" ${checks[i]?'checked':''} onchange="toggleTask(${wk},${i},this.checked);renderDashboard6()">
+      <span style="${checks[i]?'text-decoration:line-through;opacity:.4':''}">${t}</span>
+    </div>`).join('');
+
+  const outGoal=wk<=4?20:wk<=8?30:40;
+  const callGoal=wk<=4?3:wk<=8?5:8;
+  const todayKey=new Date().toISOString().slice(0,10);
+  const td=dailyData[todayKey]||{};
+  document.getElementById('d6-daily-targets').innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;font-size:.75rem">
+      <span style="color:var(--muted)">📤 Outreach</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:${Math.min(100,((td.outreach||0)/outGoal)*100)}%;background:var(--accent)"></div></div>
+        <span style="font-weight:600;min-width:48px;text-align:right">${td.outreach||0}/${outGoal}</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;font-size:.75rem">
+      <span style="color:var(--muted)">📞 Calls/wk</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:${Math.min(100,((d.booked||0)/Math.max(1,callGoal))*100)}%;background:var(--success)"></div></div>
+        <span style="font-weight:600;min-width:48px;text-align:right">${d.booked||0}/${callGoal}</span>
+      </div>
+    </div>`;
+
+  // Month compact progress
+  const mColors=['var(--accent)','var(--warning)','var(--success)'];
+  const mTargets=[2500,5000,12000];
+  const mNames=['June','July','August'];
+  document.getElementById('d6-month-progress').innerHTML=mNames.map((name,i)=>{
+    const rev=monthRevenue[i]||0;
+    const pct=Math.min(100,Math.round((rev/mTargets[i])*100));
+    return `<div class="month-compact">
+      <div style="min-width:52px;font-size:.75rem;color:var(--muted)">${name}</div>
+      <div style="flex:1;margin:0 12px">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${mColors[i]}"></div></div>
+      </div>
+      <div style="font-size:.75rem;font-weight:600;min-width:36px;text-align:right;color:${mColors[i]}">${pct}%</div>
+      <div style="font-size:.72rem;color:var(--muted);min-width:70px;text-align:right">$${rev.toLocaleString()}</div>
+    </div>`;
+  }).join('');
+
+  // Pipeline
+  const stages=[
+    {label:'New',color:'var(--muted)',key:'New'},
+    {label:'Contacted',color:'var(--accent)',key:'Contacted'},
+    {label:'Call Booked',color:'var(--warning)',key:'Strategy Call Booked'},
+    {label:'Proposal Sent',color:'#f97316',key:'Proposal Sent'},
+    {label:'Closed Won',color:'var(--success)',key:'Closed Won'},
+  ];
+  document.getElementById('d6-pipeline').innerHTML=stages.map(s=>{
+    const count=leads.filter(l=>l.status===s.key).length;
+    const pipeEst=count*(s.key==='Proposal Sent'?2500:s.key==='Strategy Call Booked'?1500:0);
+    return `<div class="pipe-stage">
+      <div class="pipe-dot" style="background:${s.color}"></div>
+      <div class="pipe-label">${s.label}</div>
+      <div class="pipe-count" style="color:${s.color}">${count}</div>
+    </div>`;
+  }).join('');
+  const pipeVal=leads.filter(l=>['Strategy Call Booked','Proposal Sent'].includes(l.status)).length*2000;
+  document.getElementById('d6-pipeline-val').textContent='$'+Math.max(pipeline,pipeVal).toLocaleString();
+
+  // Activity feed
+  const dates=Object.keys(dailyData).sort().reverse().slice(0,5);
+  let activities=[];
+  dates.forEach(d=>{
+    const r=dailyData[d];
+    if(r.closes>0)activities.push({icon:'✅',text:`Closed ${r.closes} client${r.closes>1?'s':''}`,sub:d,color:'var(--success)'});
+    if(r.calls_held>0)activities.push({icon:'📞',text:`${r.calls_held} strategy call${r.calls_held>1?'s':''} held`,sub:d,color:'var(--accent)'});
+    if(r.revenue>0)activities.push({icon:'💰',text:`$${r.revenue.toLocaleString()} collected`,sub:d,color:'var(--warning)'});
+    if(r.outreach>0)activities.push({icon:'📤',text:`${r.outreach} outreach sent`,sub:d,color:'var(--muted)'});
+  });
+  // Add recent leads
+  leads.slice(0,3).forEach(l=>{
+    activities.push({icon:'👤',text:`Lead added: ${l.biz||l.name}`,sub:l.niche,color:'var(--accent2)'});
+  });
+  activities=activities.slice(0,8);
+  document.getElementById('d6-activity').innerHTML=activities.length?activities.map(a=>`
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${a.color}"></div>
+      <div><div class="activity-text">${a.icon} ${a.text}</div><div class="activity-time">${a.sub}</div></div>
+    </div>`).join(''):`<div style="color:var(--muted);font-size:.78rem;text-align:center;padding:20px 0">No activity yet.<br>Log your first day to start tracking.</div>`;
+
+  // Area chart
+  initD6Chart(totalRev);
+}
+
+let d6Chart=null;
+function initD6Chart(totalRev){
+  const ctx=document.getElementById('d6-area-chart');
+  if(!ctx)return;
+  if(d6Chart){d6Chart.destroy();}
+  const labels=['Jun 1','Jun 8','Jun 15','Jun 22','Jul 1','Jul 8','Jul 15','Jul 22','Aug 1','Aug 8','Aug 15','Aug 22','Aug 31'];
+  const projected=[0,500,1200,2000,2500,3200,3800,4500,5000,7000,9000,10500,12000];
+  const wRevs=Object.keys(weeklyData).sort().map(k=>weeklyData[k]?.revenue||0);
+  const cumActual=[0];
+  let running=0;
+  for(let i=0;i<12;i++){running+=(wRevs[i]||0);cumActual.push(running);}
+  const actual=cumActual.slice(0,labels.length);
+  while(actual.length<labels.length)actual.push(null);
+  d6Chart=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Projected',data:projected,borderColor:'rgba(255,255,255,.1)',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:.4},
+      {label:'Actual',data:actual,borderColor:'var(--accent)',backgroundColor:(ctx2)=>{const g=ctx2.chart.ctx.createLinearGradient(0,0,0,200);g.addColorStop(0,'rgba(108,99,255,.35)');g.addColorStop(1,'rgba(108,99,255,0)');return g;},borderWidth:2,pointRadius:4,pointBackgroundColor:'var(--accent)',fill:true,tension:.4,spanGaps:false},
+    ]},
+    options:{responsive:true,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'var(--card2)',borderColor:'var(--border)',borderWidth:1,titleColor:'var(--text)',bodyColor:'var(--muted)',callbacks:{label:c=>' $'+c.parsed.y.toLocaleString()}}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#666',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#666',font:{size:10},callback:v=>'$'+v.toLocaleString()}}}}
+  });
+}
+
+function editMonthRev(mo){
+  const val=prompt(`Month ${mo} revenue ($):`,monthRevenue[mo-1]||0);
+  if(val!==null&&!isNaN(Number(val))){
+    monthRevenue[mo-1]=Number(val);
+    LSset('monthRevenue',monthRevenue);
+    renderDashboard();
+    updateRevKPIs();
+  }
+}
+
+// ============================================================
+// MONTHLY CARDS
+// ============================================================
+function renderMonthlyCards(){
+  const names=['June 2026','July 2026','August 2026'];
+  const goals=[{min:1500,max:2500,clients:'1-2'},{min:3500,max:5000,clients:'2-3'},{min:8000,max:12000,clients:'4-6'}];
+  const colors=['var(--accent)','var(--warning)','var(--success)'];
+  for(let i=0;i<3;i++){
+    const rev=monthRevenue[i]||0;
+    const pct=Math.min(1,rev/goals[i].max);
+    const closed=i===0?leads.filter(l=>l.status==='Closed Won').length:0;
+    const cr_=LS('kpiInputs',{held:0,closes:0});
+    const cr=cr_.held>0?Math.round((cr_.closes/cr_.held)*100):0;
+    const avgDeal=cr_.closes>0?Math.round(cr_.revenue/cr_.closes):0;
+    document.getElementById(`monthly-card-${i+1}`).innerHTML=`
+      <div class="card-title">${names[i]}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <div style="font-size:.75rem;color:var(--muted)">Goal Range</div>
+          <div style="font-size:1.1rem;font-weight:600">$${goals[i].min.toLocaleString()} – $${goals[i].max.toLocaleString()}</div>
+        </div>
+        ${makeWheel(pct,colors[i],'goal','')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.78rem">
+        <div><div style="color:var(--muted)">Actual Revenue</div><div style="font-weight:700;font-size:1rem">$${rev.toLocaleString()}</div></div>
+        <div><div style="color:var(--muted)">Clients (goal)</div><div style="font-weight:700;font-size:1rem">${i===0?closed:0} / ${goals[i].clients}</div></div>
+        <div><div style="color:var(--muted)">Close Rate</div><div style="font-weight:700;font-size:1rem">${i===0?cr:0}%</div></div>
+        <div><div style="color:var(--muted)">Avg Deal Size</div><div style="font-weight:700;font-size:1rem">$${i===0?avgDeal.toLocaleString():0}</div></div>
+        <div><div style="color:var(--muted)">MRR Added</div><div style="font-weight:700;font-size:1rem">$${i===0?mrr.toLocaleString():0}/mo</div></div>
+        <div><div style="color:var(--muted)">Status</div><div>${pct>=1?'<span class="badge badge-success">Crushing It</span>':pct>=.5?'<span class="badge badge-accent">On Track</span>':'<span class="badge badge-warning">In Progress</span>'}</div></div>
+      </div>`;
+  }
+}
+
+// ============================================================
+// DAILY TRACKER
+// ============================================================
+function getCurrentWeekNum(){
+  const now=new Date();
+  return Math.min(12,Math.max(1,Math.ceil((now-START)/86400000/7)));
+}
+function getWeekForDate(d){
+  const dt=new Date(d);
+  return Math.min(12,Math.max(1,Math.ceil((dt-START)/86400000/7)));
+}
+function loadDailyData(){
+  const d=document.getElementById('daily-date').value;
+  const saved=dailyData[d]||{};
+  ['outreach','calls-booked','calls-held','proposals','closes','revenue'].forEach(f=>{
+    document.getElementById('d-'+f).value=saved[f.replace('-','_')]||'';
+  });
+  const wk=getWeekForDate(d);
+  const outGoal=wk<=4?20:wk<=8?30:40;
+  const callGoal=wk<=4?3:wk<=8?5:8;
+  document.getElementById('d-outreach-goal').textContent=outGoal;
+  document.getElementById('d-calls-booked-goal').textContent=callGoal+'/wk';
+  const wd=WEEK_DATA[wk-1];
+  document.getElementById('daily-week-info').innerHTML=`<i class="fa fa-calendar-week"></i> Week ${wk} — ${wd.dates} | Phase: ${wd.phase} | Focus: ${wd.focus}`;
+}
+function saveDailyData(){
+  const d=document.getElementById('daily-date').value;
+  dailyData[d]={
+    outreach:+document.getElementById('d-outreach').value||0,
+    calls_booked:+document.getElementById('d-calls-booked').value||0,
+    calls_held:+document.getElementById('d-calls-held').value||0,
+    proposals:+document.getElementById('d-proposals').value||0,
+    closes:+document.getElementById('d-closes').value||0,
+    revenue:+document.getElementById('d-revenue').value||0,
+  };
+  LSset('dailyData',dailyData);
+  renderDailyHistory();
+  alert('✅ Day saved!');
+}
+function renderDailyHistory(){
+  const tbody=document.getElementById('daily-history');
+  const dates=Object.keys(dailyData).sort().reverse().slice(0,7);
+  tbody.innerHTML=dates.map(d=>{
+    const r=dailyData[d];
+    const cr=r.calls_held>0?Math.round((r.closes/r.calls_held)*100)+'%':'—';
+    return `<tr><td>${d}</td><td>${r.outreach||0}</td><td>${r.calls_booked||0}</td><td>${r.calls_held||0}</td><td>${r.closes||0}</td><td>$${(r.revenue||0).toLocaleString()}</td><td>${cr}</td></tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No daily records yet — log your first day above.</td></tr>';
+}
+
+// ============================================================
+// WEEKLY TABLE
+// ============================================================
+function buildWeeklyTable(){
+  const tbody=document.getElementById('weekly-body');
+  const now=new Date();
+  const curWk=Math.min(12,Math.max(1,Math.ceil((now-START)/86400000/7)));
+  tbody.innerHTML=WEEK_DATA.map((w,i)=>{
+    const wk=i+1;
+    const saved=weeklyData[wk]||{};
+    const isCur=wk===curWk;
+    const isPast=wk<curWk;
+    const phaseColor=wk<=4?'var(--accent)':wk<=8?'var(--warning)':'var(--success)';
+    const statusBadge=isCur?'<span class="badge badge-accent">Current</span>':isPast?'<span class="badge badge-success">Past</span>':'<span class="badge badge-muted">Upcoming</span>';
+    const cr=saved.held>0?Math.round((saved.closes/saved.held)*100)+'%':'—';
+    return `<tr style="${isCur?'background:rgba(108,99,255,.06)':''}">
+      <td><strong>Week ${wk}</strong></td>
+      <td style="font-size:.75rem;color:var(--muted)">${w.dates}</td>
+      <td><span style="color:${phaseColor};font-size:.75rem;font-weight:600">${w.phase}</span></td>
+      <td>${w.outGoal}</td>
+      <td><input type="number" value="${saved.outreach||''}" placeholder="0" style="width:60px;text-align:center" onchange="saveWeekly(${wk},'outreach',this.value)"></td>
+      <td><input type="number" value="${saved.booked||''}" placeholder="0" style="width:55px;text-align:center" onchange="saveWeekly(${wk},'booked',this.value)"></td>
+      <td><input type="number" value="${saved.held||''}" placeholder="0" style="width:55px;text-align:center" onchange="saveWeekly(${wk},'held',this.value)"></td>
+      <td><input type="number" value="${saved.closes||''}" placeholder="0" style="width:55px;text-align:center" onchange="saveWeekly(${wk},'closes',this.value)"></td>
+      <td><input type="number" value="${saved.revenue||''}" placeholder="0" style="width:70px;text-align:center" onchange="saveWeekly(${wk},'revenue',this.value)"></td>
+      <td>${cr}</td>
+      <td>${statusBadge}</td>
+    </tr>`;
+  }).join('');
+}
+function saveWeekly(wk,field,val){
+  if(!weeklyData[wk])weeklyData[wk]={};
+  weeklyData[wk][field]=+val||0;
+  LSset('weeklyData',weeklyData);
+}
+function recalcWeekly(){buildWeeklyTable();}
+
+// ============================================================
+// 12-WEEK PLAN
+// ============================================================
+function buildPlan(){
+  const grid=document.getElementById('plan-grid');
+  const now=new Date();
+  const curWk=Math.min(12,Math.max(1,Math.ceil((now-START)/86400000/7)));
+  const phaseColor=wk=>wk<=4?'var(--accent)':wk<=8?'var(--warning)':'var(--success)';
+  grid.innerHTML=PLAN_TASKS.map((tasks,i)=>{
+    const wk=i+1;
+    const w=WEEK_DATA[i];
+    const isCur=wk===curWk;
+    const isPast=wk<curWk;
+    const checks=planChecks[wk]||{};
+    const done=tasks.filter((_,ti)=>checks[ti]).length;
+    const pct=Math.round((done/tasks.length)*100);
+    const taskItems=tasks.map((t,ti)=>`
+      <li class="${checks[ti]?'done':''}">
+        <input type="checkbox" ${checks[ti]?'checked':''} onchange="toggleTask(${wk},${ti},this.checked)">
+        ${t}
+      </li>`).join('');
+    return `<div class="week-card ${isCur?'current':isPast?'complete':''}">
+      <div class="week-card-header">
+        <div class="week-num" style="color:${phaseColor(wk)}">Week ${wk}</div>
+        <div class="week-date">${w.dates}</div>
+      </div>
+      <div style="font-size:.65rem;color:${phaseColor(wk)};font-weight:600;margin-bottom:4px">${w.phase.toUpperCase()}</div>
+      <div class="week-focus">${w.focus}</div>
+      <ul class="week-tasks">${taskItems}</ul>
+      <div class="week-progress-row">
+        <div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${pct}%;background:${phaseColor(wk)}"></div></div>
+        <span>${done}/${tasks.length}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleTask(wk,ti,checked){
+  if(!planChecks[wk])planChecks[wk]={};
+  planChecks[wk][ti]=checked;
+  LSset('planChecks',planChecks);
+  buildPlan();
+}
+function resetPlan(){
+  if(confirm('Reset all plan checkboxes?')){planChecks={};LSset('planChecks',planChecks);buildPlan();}}
+
+// ============================================================
+// LEAD CRM
+// ============================================================
+function openLeadModal(id){
+  document.getElementById('lead-edit-id').value=id||'';
+  if(id){
+    const l=leads.find(x=>x.id===id)||{};
+    document.getElementById('modal-title').textContent='Edit Lead';
+    document.getElementById('lf-name').value=l.name||'';
+    document.getElementById('lf-biz').value=l.biz||'';
+    document.getElementById('lf-niche').value=l.niche||'Med Spa';
+    document.getElementById('lf-status').value=l.status||'New';
+    document.getElementById('lf-phone').value=l.phone||'';
+    document.getElementById('lf-email').value=l.email||'';
+    document.getElementById('lf-url').value=l.url||'';
+    document.getElementById('lf-ig').value=l.ig||'';
+    document.getElementById('lf-source').value=l.source||'Cold DM';
+    document.getElementById('lf-rev').value=l.rev||'$500K–$1M';
+    document.getElementById('lf-webscore').value=l.webscore||5;
+    document.getElementById('ws-score-display').textContent=l.webscore||5;
+    document.getElementById('lf-notes').value=l.notes||'';
+  } else {
+    document.getElementById('modal-title').textContent='Add New Lead';
+    ['lf-name','lf-biz','lf-phone','lf-email','lf-url','lf-ig','lf-notes'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('lf-webscore').value=5;
+    document.getElementById('ws-score-display').textContent='5';
+  }
+  document.getElementById('lead-modal').classList.add('open');
+}
+function closeLeadModal(){document.getElementById('lead-modal').classList.remove('open');}
+function saveLead(){
+  const editId=+document.getElementById('lead-edit-id').value||null;
+  const lead={
+    id:editId||nextLeadId++,
+    name:document.getElementById('lf-name').value,
+    biz:document.getElementById('lf-biz').value,
+    niche:document.getElementById('lf-niche').value,
+    status:document.getElementById('lf-status').value,
+    phone:document.getElementById('lf-phone').value,
+    email:document.getElementById('lf-email').value,
+    url:document.getElementById('lf-url').value,
+    ig:document.getElementById('lf-ig').value,
+    source:document.getElementById('lf-source').value,
+    rev:document.getElementById('lf-rev').value,
+    webscore:+document.getElementById('lf-webscore').value,
+    notes:document.getElementById('lf-notes').value,
+  };
+  if(editId){const idx=leads.findIndex(l=>l.id===editId);if(idx>=0)leads[idx]=lead;}
+  else leads.unshift(lead);
+  LSset('leads',leads);
+  LSset('nextLeadId',nextLeadId);
+  closeLeadModal();
+  renderCRM();
+  populateAnalyzerSelect();
+}
+function deleteLead(id){if(confirm('Delete this lead?')){leads=leads.filter(l=>l.id!==id);LSset('leads',leads);renderCRM();populateAnalyzerSelect();}}
+function statusColor(s){
+  const m={New:'badge-muted',Contacted:'badge-accent','Strategy Call Booked':'badge-warning','Proposal Sent':'badge-warning','Closed Won':'badge-success','Closed Lost':'badge-danger','No Reply':'badge-danger'};
+  return m[s]||'badge-muted';
+}
+function scoreColor(s){return s>=8?'var(--success)':s>=5?'var(--warning)':'var(--danger)';}
+function renderCRM(){
+  const q=(document.getElementById('crm-search').value||'').toLowerCase();
+  const fn=document.getElementById('crm-filter-niche').value;
+  const fs=document.getElementById('crm-filter-status').value;
+  const filtered=leads.filter(l=>{
+    const match=(l.name||'').toLowerCase().includes(q)||(l.biz||'').toLowerCase().includes(q);
+    return match&&(!fn||l.niche===fn)&&(!fs||l.status===fs);
+  });
+  const tbody=document.getElementById('crm-body');
+  tbody.innerHTML=filtered.map(l=>`<tr>
+    <td><strong>${l.name||'—'}</strong></td>
+    <td>${l.biz||'—'}</td>
+    <td><span class="badge ${l.niche==='Med Spa'?'badge-accent':'badge-warning'}" style="font-size:.65rem">${l.niche}</span></td>
+    <td><span class="badge ${statusColor(l.status)}">${l.status}</span></td>
+    <td><span style="color:${scoreColor(l.webscore)};font-weight:700">${l.webscore}/10</span></td>
+    <td><span style="font-size:.75rem;color:var(--muted)">${l.source}</span></td>
+    <td><span style="font-size:.75rem">${l.rev}</span></td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-ghost btn-sm" onclick="openLeadModal(${l.id})" title="Edit"><i class="fa fa-pen"></i></button>
+      <button class="btn btn-ghost btn-sm" onclick="analyzeLeadById(${l.id})" title="Analyze"><i class="fa fa-magnifying-glass-chart"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="deleteLead(${l.id})" title="Delete"><i class="fa fa-trash"></i></button>
+    </td>
+  </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No leads match your filters.</td></tr>';
+}
+
+// ============================================================
+// LEAD ANALYZER
+// ============================================================
+function buildAuditRows(){
+  const wrap=document.getElementById('audit-rows');
+  wrap.innerHTML=AUDIT_AREAS.map(a=>`
+    <div class="score-row">
+      <div class="score-area">
+        <strong>${a.label}</strong>
+        <p>${a.desc}</p>
+      </div>
+      <div class="score-input-wrap">
+        <input type="range" min="1" max="10" value="5" id="audit-${a.id}" style="width:100px" oninput="updateAuditScore('${a.id}',this.value)">
+        <div class="score-display" id="audit-disp-${a.id}" style="background:var(--warning);color:#000">5</div>
+      </div>
+    </div>`).join('');
+}
+function buildPainChecks(){
+  const wrap=document.getElementById('pain-checks');
+  wrap.innerHTML=PAIN_POINTS.map((p,i)=>`
+    <label style="display:flex;align-items:flex-start;gap:8px;margin-top:8px;cursor:pointer;font-size:.8rem;color:var(--text)">
+      <input type="checkbox" id="pain-${i}" style="margin-top:2px;accent-color:var(--accent)"> ${p}
+    </label>`).join('');
+}
+function updateAuditScore(id,val){
+  const n=+val;
+  const disp=document.getElementById('audit-disp-'+id);
+  disp.textContent=n;
+  disp.style.background=n>=8?'rgba(34,197,94,.2)':n>=5?'rgba(245,158,11,.2)':'rgba(239,68,68,.2)';
+  disp.style.color=n>=8?'var(--success)':n>=5?'var(--warning)':'var(--danger)';
+  calcOverall();
+  suggestOffer();
+}
+function calcOverall(){
+  const scores=AUDIT_AREAS.map(a=>+document.getElementById('audit-'+a.id).value);
+  const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10;
+  const el=document.getElementById('overall-score');
+  el.textContent=avg;
+  el.style.color=avg>=8?'var(--success)':avg>=5?'var(--warning)':'var(--danger)';
+  const badge=document.getElementById('score-badge');
+  if(avg>=8)badge.innerHTML='<span class="badge badge-success">Solid Foundation</span>';
+  else if(avg>=5)badge.innerHTML='<span class="badge badge-warning">Needs Work</span>';
+  else badge.innerHTML='<span class="badge badge-danger">Critical Issues — Easy Win</span>';
+  return avg;
+}
+function suggestOffer(){
+  const avg=calcOverall();
+  const pains=PAIN_POINTS.filter((_,i)=>document.getElementById('pain-'+i)?.checked);
+  let offer='';
+  if(avg<=4||pains.length>=4){offer='🔥 Full AI Stack — $4,000–$6,000 upfront + $400–800/mo retainer\n→ Website rebuild, AI receptionist, speed-to-lead, review automation, chatbot. Everything.';}
+  else if(avg<=6||pains.length>=2){offer='📦 AI Business Website — $2,000–$3,500 + $400–800/mo retainer\n→ New conversion website + Speed-to-Lead system + automated follow-up.';}
+  else{offer='⚡ AI Starter Site — $750–$1,200 one-time\n→ Optimized website with lead capture + basic follow-up automation.';}
+  if(pains.includes('No AI receptionist — missing calls')){offer+= '\n+ AI Receptionist Add-on: $300–500/mo (they\'re missing calls right now)';}
+  document.getElementById('offer-recommendation').textContent=offer;
+}
+function generateScripts(){
+  const name=document.getElementById('an-name').value||'there';
+  const biz=document.getElementById('an-biz').value||'your business';
+  const niche=document.getElementById('an-niche').value;
+  const avg=calcOverall();
+  const pains=PAIN_POINTS.filter((_,i)=>document.getElementById('pain-'+i)?.checked);
+  const mainPain=pains[0]||'slow lead response time';
+  const offer=document.getElementById('offer-recommendation').textContent;
+  const isMedSpa=niche==='Med Spa';
+  const clientType=isMedSpa?'patients':'clients';
+  const service=isMedSpa?'aesthetic consultations':'property inquiries';
+
+  const callScript=`COLD CALL SCRIPT — ${biz}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HOOK (first 10 seconds):
+"Hey, is this ${name}? Awesome — I'll be super quick. I noticed ${biz} doesn't have a system that automatically responds to ${clientType} the moment they reach out. The average business takes about 47 hours to follow up — by then, the ${clientType} has already gone to your competition. I fix that."
+
+BRIDGE:
+"I run an AI agency that helps ${niche}s respond to every inquiry in under 30 seconds automatically — even at 2am. No missed ${service}, no slow replies."
+
+SOCIAL PROOF:
+"I just set this up for another ${niche} in [City] — they went from a 12% booking rate to 25% in their first month. That's a huge difference."
+
+CTA:
+"I'd love to hop on a 20-minute strategy call this week — no pitch, I just want to show you what this could look like for ${biz} specifically. Does [Day] or [Day] work better for you?"
+
+IF THEY SAY NO TIME:
+"Totally get it — can I send you a quick 2-minute video showing exactly how it works? No obligation."`;
+
+  const email=`COLD EMAIL — ${biz}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUBJECT LINE (Option 1): ${biz} — you're probably losing ${clientType} to slow follow-up
+SUBJECT LINE (Option 2): Quick question for ${name} at ${biz}
+
+EMAIL BODY:
+Hey ${name},
+
+I was checking out ${biz} — great ${isMedSpa?'aesthetic work':'listings}. Quick observation though.
+
+Most ${niche}s lose 40-60% of their inbound ${service} because they're not responding fast enough. The data shows if you respond within 5 minutes, you're 10x more likely to book that ${isMedSpa?'consultation':'showing'} — but the average business takes 47 hours.
+
+I set up a system that fixes this completely. When someone reaches out to ${biz}, they get a personalized response in under 30 seconds — automatically. It qualifies them, captures their info, and notifies you with everything you need to close the booking.
+
+One of my ${niche} clients went from 12 to 25 new ${clientType}/month just from this one change — with the exact same ad spend.
+
+Worth a 20-minute strategy call to see if this fits ${biz}?
+
+[Your Name]
+[Your Agency Name]
+[Phone]
+
+P.S. — I can show you exactly what your current lead response time is and what it's costing you in under 5 minutes.`;
+
+  const dm=`INSTAGRAM DM — ${biz}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Option 1 (Short):
+"Hey ${name}! Love what you're doing at ${biz}. Quick question — do you have a system that automatically follows up with ${clientType} the second they reach out? Most ${niche}s don't and it's costing them 40%+ of their leads. I'd love to show you what I built for a similar ${niche} — interested?"
+
+Option 2 (Value-first):
+"Hey ${name} — saw ${biz} on here and noticed something. Your Google response time is probably way slower than it should be. I built a tool that responds to every inquiry in 30 seconds automatically. One client went from 12 to 25 new ${clientType}/month. Can I send you a quick overview?"`;
+
+  document.getElementById('scripts-panel').innerHTML=`
+    <div class="card-title">Generated Scripts — ${biz}</div>
+    <div style="margin-bottom:6px;font-size:.72rem;color:var(--muted)">Website Score: <strong style="color:${avg>=8?'var(--success)':avg>=5?'var(--warning)':'var(--danger)'}">${avg}/10</strong> | Recommended: ${offer.split('\n')[0]}</div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:.75rem;font-weight:600;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">📞 Cold Call Script</div>
+      <div class="script-box" style="position:relative">${callScript}<button class="btn btn-ghost btn-sm copy-btn" onclick="copyText(\`${callScript.replace(/`/g,"'")}\`)"><i class="fa fa-copy"></i></button></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:.75rem;font-weight:600;color:var(--warning);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">📧 Cold Email</div>
+      <div class="script-box" style="position:relative">${email}<button class="btn btn-ghost btn-sm copy-btn" onclick="copyText(\`${email.replace(/`/g,"'")}\`)"><i class="fa fa-copy"></i></button></div>
+    </div>
+    <div>
+      <div style="font-size:.75rem;font-weight:600;color:var(--success);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">📱 Instagram DM</div>
+      <div class="script-box" style="position:relative">${dm}<button class="btn btn-ghost btn-sm copy-btn" onclick="copyText(\`${dm.replace(/`/g,"'")}\`)"><i class="fa fa-copy"></i></button></div>
+    </div>`;
+}
+function copyText(t){navigator.clipboard.writeText(t).then(()=>alert('Copied!')).catch(()=>alert('Select and copy manually'));}
+function populateAnalyzerSelect(){
+  const sel=document.getElementById('analyzer-lead-select');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">— Select from CRM —</option>'+leads.map(l=>`<option value="${l.id}">${l.biz||l.name||'Lead '+l.id}</option>`).join('');
+  if(cur)sel.value=cur;
+}
+function loadAnalyzerLead(){
+  const id=+document.getElementById('analyzer-lead-select').value;
+  if(!id)return;
+  const l=leads.find(x=>x.id===id);
+  if(!l)return;
+  document.getElementById('an-biz').value=l.biz||'';
+  document.getElementById('an-niche').value=l.niche||'Med Spa';
+  document.getElementById('an-url').value=l.url||'';
+  document.getElementById('an-name').value=l.name||'';
+  document.getElementById('lf-webscore')&&(document.getElementById('audit-speed').value=l.webscore||5);
+  AUDIT_AREAS.forEach(a=>updateAuditScore(a.id,document.getElementById('audit-'+a.id).value));
+}
+function analyzeLeadById(id){showSection('analyzer');setTimeout(()=>{document.getElementById('analyzer-lead-select').value=id;loadAnalyzerLead();},100);}
+
+// ============================================================
+// REVENUE CHARTS
+// ============================================================
+let revChart=null,wkRevChart=null;
+function initRevCharts(){
+  const ctx=document.getElementById('revenue-chart').getContext('2d');
+  const wkCtx=document.getElementById('weekly-revenue-chart').getContext('2d');
+  const labels=['Jun 1','Jun 15','Jul 1','Jul 15','Aug 1','Aug 15','Aug 31'];
+  const projected=[0,1200,2500,3500,5000,8000,12000];
+  revChart=new Chart(ctx,{type:'line',data:{labels,datasets:[
+    {label:'Projected',data:projected,borderColor:'rgba(108,99,255,.4)',borderDash:[6,3],pointRadius:0,borderWidth:2,tension:.4,fill:false},
+    {label:'Actual',data:[0,monthRevenue[0]||0,null,null,null,null,null],borderColor:'#6C63FF',backgroundColor:'rgba(108,99,255,.1)',borderWidth:2,tension:.4,fill:true,pointBackgroundColor:'#6C63FF'},
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#888',font:{size:11}}}},scales:{x:{grid:{color:'#222'},ticks:{color:'#888'}},y:{grid:{color:'#222'},ticks:{color:'#888',callback:v=>'$'+v.toLocaleString()}}}}});
+  const wkLabels=WEEK_DATA.map(w=>'Wk '+w.wk);
+  const wkRevs=WEEK_DATA.map((_,i)=>weeklyData[i+1]?.revenue||0);
+  wkRevChart=new Chart(wkCtx,{type:'bar',data:{labels:wkLabels,datasets:[{label:'Revenue',data:wkRevs,backgroundColor:'rgba(108,99,255,.6)',borderColor:'#6C63FF',borderWidth:1,borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#888',font:{size:10}}},y:{grid:{color:'#222'},ticks:{color:'#888',callback:v=>'$'+v.toLocaleString()}}}}});
+}
+function updateRevCharts(){
+  if(!revChart||!wkRevChart)return;
+  const actual=[0,monthRevenue[0]||0,monthRevenue[0]||0,monthRevenue[1]||0,monthRevenue[1]||0,monthRevenue[2]||0,monthRevenue[2]||0];
+  revChart.data.datasets[1].data=actual;
+  revChart.update();
+  const wkRevs=WEEK_DATA.map((_,i)=>weeklyData[i+1]?.revenue||0);
+  wkRevChart.data.datasets[0].data=wkRevs;
+  wkRevChart.update();
+}
+function updateRevKPIs(){
+  const total=monthRevenue.reduce((a,b)=>a+b,0);
+  document.getElementById('rev-total').textContent='$'+total.toLocaleString();
+  document.getElementById('rev-mrr').innerHTML='$'+mrr.toLocaleString()+'<span style="font-size:.8rem;color:var(--muted)">/mo</span>';
+  const d=LS('kpiInputs',{closes:0,revenue:0});
+  document.getElementById('avg-deal').textContent=d.closes>0?'$'+Math.round(d.revenue/d.closes).toLocaleString():'$0';
+  renderDashboard();
+  renderMonthlyCards();
+}
+function saveMRR(){
+  mrr=+document.getElementById('mrr-input').value||0;
+  retainerClients=+document.getElementById('retainer-clients').value||0;
+  LSset('mrr',mrr);LSset('retainerClients',retainerClients);
+  updateRevKPIs();
+}
+function editPipeline(){
+  const v=prompt('Pipeline value ($):',pipeline);
+  if(v!==null&&!isNaN(+v)){pipeline=+v;LSset('pipeline',pipeline);document.getElementById('pipeline-val').textContent='$'+pipeline.toLocaleString();}
+}
+
+// ============================================================
+// KPIs
+// ============================================================
+function loadKPIInputs(){
+  const d=kpiInputs;
+  document.getElementById('kpi-outreach').value=d.outreach||0;
+  document.getElementById('kpi-booked').value=d.booked||0;
+  document.getElementById('kpi-held').value=d.held||0;
+  document.getElementById('kpi-closes').value=d.closes||0;
+  document.getElementById('kpi-revenue').value=d.revenue||0;
+  document.getElementById('kpi-churned').value=d.churned||0;
+}
+function recalcKPIs(){
+  const out=+document.getElementById('kpi-outreach').value||0;
+  const booked=+document.getElementById('kpi-booked').value||0;
+  const held=+document.getElementById('kpi-held').value||0;
+  const closes=+document.getElementById('kpi-closes').value||0;
+  const revenue=+document.getElementById('kpi-revenue').value||0;
+  const churned=+document.getElementById('kpi-churned').value||0;
+  kpiInputs={outreach:out,booked,held,closes,revenue,churned};
+  LSset('kpiInputs',kpiInputs);
+  const bookedRate=out>0?((booked/out)*100).toFixed(1):0;
+  const showRate=booked>0?((held/booked)*100).toFixed(1):0;
+  const closeRate=held>0?((closes/held)*100).toFixed(1):0;
+  const avgDeal=closes>0?Math.round(revenue/closes):0;
+  const ltv=avgDeal+(mrr*6);
+  const churn=leads.filter(l=>l.status==='Closed Won').length>0?((churned/leads.filter(l=>l.status==='Closed Won').length)*100).toFixed(1):0;
+  const mrrGrowth=0;
+  const metrics=[
+    {label:'Outreach → Booked Rate',val:bookedRate+'%',target:'3–5%',tMin:3,tMax:5,raw:+bookedRate},
+    {label:'Show Rate (Booked → Held)',val:showRate+'%',target:'70–80%',tMin:70,tMax:80,raw:+showRate},
+    {label:'Close Rate (Held → Close)',val:closeRate+'%',target:'25–35%',tMin:25,tMax:35,raw:+closeRate},
+    {label:'Avg Deal Size',val:'$'+avgDeal.toLocaleString(),target:'$750+',tMin:750,tMax:99999,raw:avgDeal},
+    {label:'LTV (Avg Deal + 6mo Retainer)',val:'$'+ltv.toLocaleString(),target:'$3,000+',tMin:3000,tMax:99999,raw:ltv},
+    {label:'Churn Rate',val:churn+'%',target:'<5%',tMin:0,tMax:5,raw:+churn,invertedGood:true},
+  ];
+  document.getElementById('kpi-cards-top').innerHTML=metrics.slice(0,4).map(m=>{
+    const good=m.invertedGood?m.raw<=m.tMax:m.raw>=m.tMin;
+    const color=good?'var(--success)':m.raw>=m.tMin*.5?'var(--warning)':'var(--danger)';
+    return `<div class="kpi-card">
+      <div class="kpi-label">${m.label}</div>
+      <div class="kpi-value" style="color:${color}">${m.val}</div>
+      <div class="kpi-sub">Target: ${m.target}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('kpi-comparison').innerHTML=metrics.map(m=>{
+    const good=m.invertedGood?m.raw<=m.tMax:m.raw>=m.tMin;
+    const near=m.invertedGood?m.raw<=m.tMax*1.5:m.raw>=m.tMin*.5;
+    const badge=good?'<span class="badge badge-success">✅ On Target</span>':near?'<span class="badge badge-warning">⚡ Near Target</span>':'<span class="badge badge-danger">⬇ Below Target</span>';
+    return `<tr><td>${m.label}</td><td><strong>${m.val}</strong></td><td style="color:var(--muted)">${m.target}</td><td>${badge}</td></tr>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
